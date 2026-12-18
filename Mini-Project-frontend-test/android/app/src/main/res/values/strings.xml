@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KINETIQ</string>
+    <string name="title_activity_main">KINETIQ</string>
+    <string name="package_name">com.kinetiq.app</string>
+    <string name="custom_url_scheme">com.kinetiq.app</string>
+</resources>

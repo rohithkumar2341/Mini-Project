@@ -1,0 +1,111 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: #070b15;
+    color: #f1f5f9;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(ellipse 65% 45% at 10% 8%, rgba(249, 115, 22, 0.11), transparent 60%),
+      radial-gradient(ellipse 55% 45% at 90% 14%, rgba(99, 102, 241, 0.13), transparent 60%),
+      radial-gradient(ellipse 60% 50% at 50% 95%, rgba(6, 182, 212, 0.09), transparent 65%);
+    background-attachment: fixed;
+  }
+
+  select option {
+    background-color: #0f172a;
+    color: #f8fafc;
+  }
+}
+
+@layer components {
+  .kinetiq-card {
+    background: linear-gradient(160deg, rgba(20, 29, 51, 0.94) 0%, rgba(12, 18, 34, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+      0 12px 32px -12px rgba(2, 6, 23, 0.75),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+    transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  }
+
+  .kinetiq-card:hover {
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow:
+      0 18px 40px -14px rgba(2, 6, 23, 0.85),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+  }
+}
+
+/* Vibrant dark theme scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #080d1a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #334155, #1e293b);
+  border-radius: 999px;
+  border: 2px solid #080d1a;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #f97316, #6366f1);
+}
+
+::selection {
+  background: rgba(249, 115, 22, 0.3);
+  color: #fff7ed;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px #0f172a inset !important;
+  -webkit-text-fill-color: #f8fafc !important;
+  caret-color: #f8fafc !important;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #fb923c;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

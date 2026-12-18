@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KINETIQ User Guide Chatbot</title>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --panel: #121620;
+      --panel-2: #0d1119;
+      --border: #2a3248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 12% 10%, rgba(99, 102, 241, 0.15), transparent 42%),
+        radial-gradient(ellipse at 88% 90%, rgba(16, 185, 129, 0.1), transparent 38%),
+        var(--bg);
+      padding: 24px 18px 36px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .nav-links { margin-top: 8px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; }
+    .nav-links a { color: #a5b4fc; text-decoration: none; font-weight: 600; }
+    .nav-links a:hover { text-decoration: underline; }
+    .api-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .api-bar input {
+      width: 225px;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+    }
+    .pill.ok { border-color: rgba(16, 185, 129, 0.45); background: var(--green-soft); color: #6ee7b7; }
+    .pill.err { border-color: rgba(248, 113, 113, 0.45); background: var(--red-soft); color: #fecaca; }
+    .pill.ai { border-color: rgba(99, 102, 241, 0.45); background: var(--indigo-soft); color: #c7d2fe; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .layout { display: grid; grid-template-columns: 320px 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge-ok { border-color: rgba(16, 185, 129, 0.45); background: var(--green-soft); color: #6ee7b7; }
+    .badge-user { border-color: rgba(99, 102, 241, 0.45); background: var(--indigo-soft); color: #a5b4fc; }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .tab {
+      padding: 7px 10px;
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab.is-active { background: var(--indigo-soft); color: #f8fafc; }
+    .field { display: grid; gap: 5px; }
+    label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
+    input, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, textarea:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16); }
+    button {
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1e2536;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 140ms ease, transform 120ms ease;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #4f46e5, #6366f1); border-color: #818cf8; }
+    .btn-danger { background: rgba(127, 29, 29, 0.35); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .hint { font-size: 11px; color: var(--muted); line-height: 1.5; }
+    .banner {
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: #cbd5e1;
+    }
+    .banner.ok { border-color: rgba(16, 185, 129, 0.45); background: var(--green-soft); color: #a7f3d0; }
+    .banner.err { border-color: rgba(248, 113, 113, 0.45); background: var(--red-soft); color: #fecaca; }
+    .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .stat-box {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+    }
+    .stat-k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+    .stat-v { margin-top: 4px; font-size: 15px; font-weight: 800; color: #f8fafc; }
+
+    /* Chat Panel */
+    .chat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      height: min(74vh, 690px);
+      min-height: 480px;
+      overflow: hidden;
+    }
+    .chat-top {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(13, 17, 25, 0.7);
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .msg-row { display: flex; flex-direction: column; max-width: 84%; gap: 5px; }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
+    .bubble {
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg-row.user .bubble {
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-row.assistant .bubble {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      border-bottom-left-radius: 4px;
+    }
+    .bubble code {
+      background: rgba(148, 163, 184, 0.16);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      color: #c7d2fe;
+    }
+    .msg-meta {
+      font-size: 10px;
+      color: var(--muted);
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .chips {
+      padding: 10px 18px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      border-top: 1px solid rgba(42, 50, 72, 0.55);
+      background: rgba(13, 17, 25, 0.45);
+    }
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(99, 102, 241, 0.38);
+      background: rgba(99, 102, 241, 0.12);
+      color: #c7d2fe;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .composer {
+      padding: 12px 16px 16px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+      background: rgba(13, 17, 25, 0.45);
+    }
+    .composer textarea {
+      resize: none;
+      min-height: 44px;
+      max-height: 120px;
+      line-height: 1.4;
+    }
+    .composer button { min-height: 44px; padding: 0 18px; font-size: 13px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>KINETIQ User Guide Chatbot</h1>
+        <p class="sub">Ask how to use KINETIQ, inspect your BMI &amp; calories, pick Daily Drill workouts, or check nutrition &amp; account setup.</p>
+        <div class="nav-links">
+          <a href="/admin-auth-tester.html">Admin &amp; Auth Tester</a>
+          <a href="/user-details.html">Body Details Form</a>
+        </div>
+      </div>
+      <div class="api-bar">
+        <input id="apiBase" type="url" value="http://localhost:5000/api" aria-label="Backend API base URL" />
+        <button type="button" id="checkHealthBtn">Check API</button>
+        <span id="healthStatus" class="pill"><span class="dot"></span>Checking…</span>
+        <span id="aiModePill" class="pill ai">Built-in Guide</span>
+      </div>
+    </header>
+
+    <div class="layout">
+      <!-- LEFT SIDEBAR -->
+      <aside style="display:grid;gap:16px;">
+        <section class="card">
+          <h2>
+            <span>User Session</span>
+            <span id="authBadge" class="badge">Guest Mode</span>
+          </h2>
+
+          <div id="signedInBox" class="hidden" style="display:grid;gap:10px;">
+            <div id="signedInBanner" class="banner ok"></div>
+            <div class="stat-grid">
+              <div class="stat-box"><div class="stat-k">BMI</div><div id="statBmi" class="stat-v">—</div></div>
+              <div class="stat-box"><div class="stat-k">Daily Calories</div><div id="statCals" class="stat-v">—</div></div>
+              <div class="stat-box"><div class="stat-k">Drill Streak</div><div id="statStreak" class="stat-v">0 days</div></div>
+              <div class="stat-box"><div class="stat-k">Sessions</div><div id="statSessions" class="stat-v">0</div></div>
+            </div>
+            <div class="row">
+              <button type="button" id="refreshStarterBtn" style="flex:1;">Refresh Info</button>
+              <button type="button" id="signOutBtn" class="btn-danger">Sign Out</button>
+            </div>
+          </div>
+
+          <div id="authFormsWrap" style="display:grid;gap:10px;">
+            <div id="authBanner" class="banner hidden"></div>
+            <div class="tabs" role="tablist">
+              <button type="button" id="tabSignIn" class="tab is-active">Sign In</button>
+              <button type="button" id="tabRegister" class="tab">Create User</button>
+            </div>
+            <form id="authForm" style="display:grid;gap:10px;">
+              <div id="authNameWrap" class="field hidden">
+                <label for="authName">Full name</label>
+                <input id="authName" type="text" minlength="2" maxlength="60" placeholder="Enter full name" />
+              </div>
+              <div class="field">
+                <label for="authEmail">Email</label>
+                <input id="authEmail" type="email" required placeholder="you@example.com" />
+              </div>
+              <div class="field">
+                <label for="authPassword">Password (8–128 chars)</label>
+                <input id="authPassword" type="password" required minlength="8" maxlength="128" placeholder="Enter password" />
+              </div>
+              <button type="submit" id="authSubmit" class="btn-primary">Sign In for Personal Guide</button>
+            </form>
+            <span class="hint">You can chat right away in Guest Mode, or sign in to save chat history and get answers based on your BMI, calories, and workouts.</span>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span>Chat Controls</span></h2>
+          <button type="button" id="clearHistoryBtn" class="btn-danger" disabled>Clear Saved Chat History</button>
+          <span class="hint">Chat messages for signed-in users are saved in SQLite (<code>chat_messages</code>). Add <code>GEMINI_API_KEY</code> to <code>.env</code> anytime to upgrade replies with Gemini AI.</span>
+        </section>
+      </aside>
+
+      <!-- MAIN CHAT PANEL -->
+      <section class="chat-card" aria-label="Chatbot conversation">
+        <div class="chat-top">
+          <div>
+            <strong style="font-size:14px;">KINETIQ Guide Assistant</strong>
+            <div id="chatSubtitle" class="hint">Ready to help with onboarding, body metrics, workouts, and nutrition.</div>
+          </div>
+          <span id="persistenceBadge" class="badge">Not Saved (Guest)</span>
+        </div>
+
+        <div id="messagesList" class="chat-messages"></div>
+
+        <div id="suggestionsBar" class="chips" aria-label="Quick prompts"></div>
+
+        <form id="chatForm" class="composer">
+          <textarea id="chatInput" rows="1" maxlength="1000" placeholder="Ask anything — e.g. 'What should I do first?' or 'Show CORE exercises'..." required></textarea>
+          <button type="submit" id="sendBtn" class="btn-primary">Send</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    if (window.location.protocol.startsWith('http') && window.location.port === '5000') {
+      el('apiBase').value = window.location.origin + '/api';
+    }
+    let token = localStorage.getItem('kinetiq_tester_token') || '';
+    let currentUser = null;
+    let authMode = 'login';
+    let sending = false;
+    try { currentUser = JSON.parse(localStorage.getItem('kinetiq_tester_user') || 'null'); } catch {}
+
+    function apiUrl(path) {
+      return el('apiBase').value.trim().replace(/\/+$/, '') + path;
+    }
+
+    function showAuthBanner(type, message) {
+      const box = el('authBanner');
+      if (!message) {
+        box.className = 'banner hidden';
+        box.textContent = '';
+        return;
+      }
+      box.className = `banner ${type}`;
+      box.textContent = message;
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isReg = mode === 'register';
+      el('tabSignIn').classList.toggle('is-active', !isReg);
+      el('tabRegister').classList.toggle('is-active', isReg);
+      el('authNameWrap').classList.toggle('hidden', !isReg);
+      el('authName').required = isReg;
+      el('authSubmit').textContent = isReg ? 'Create User & Sign In' : 'Sign In for Personal Guide';
+    }
+
+    function appendFormattedText(container, text) {
+      const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+      const parts = String(text || '').split(tokenRegex);
+      for (const part of parts) {
+        if (!part) continue;
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+          const strong = document.createElement('strong');
+          strong.textContent = part.slice(2, -2);
+          container.appendChild(strong);
+        } else if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+          const code = document.createElement('code');
+          code.textContent = part.slice(1, -1);
+          container.appendChild(code);
+        } else {
+          container.appendChild(document.createTextNode(part));
+        }
+      }
+    }
+
+    function addMessageBubble({ role, message, source, createdAt }) {
+      const row = document.createElement('div');
+      row.className = `msg-row ${role === 'user' ? 'user' : 'assistant'}`;
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      appendFormattedText(bubble, message);
+
+      const meta = document.createElement('div');
+      meta.className = 'msg-meta';
+      const time = createdAt ? new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
+      const who = role === 'user' ? 'You' : (source === 'gemini' ? 'KINETIQ AI (Gemini)' : 'KINETIQ Guide');
+      meta.textContent = time ? `${who} · ${time}` : who;
+
+      row.appendChild(bubble);
+      row.appendChild(meta);
+      el('messagesList').appendChild(row);
+      el('messagesList').scrollTop = el('messagesList').scrollHeight;
+    }
+
+    function renderSuggestions(list) {
+      const bar = el('suggestionsBar');
+      bar.innerHTML = '';
+      const items = Array.isArray(list) ? list : [];
+      bar.classList.toggle('hidden', items.length === 0);
+      for (const text of items) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip';
+        btn.textContent = text;
+        btn.addEventListener('click', () => {
+          el('chatInput').value = text;
+          sendMessage(text);
+        });
+        bar.appendChild(btn);
+      }
+    }
+
+    function applyContextSummary(summary) {
+      if (!summary) {
+        el('statBmi').textContent = '—';
+        el('statCals').textContent = '—';
+        el('statStreak').textContent = '0 days';
+        el('statSessions').textContent = '0';
+        return;
+      }
+      el('statBmi').textContent = summary.bmi != null ? `${summary.bmi}` : 'Not set';
+      el('statCals').textContent = summary.dailyCalories != null ? `${summary.dailyCalories} kcal` : 'Not set';
+      el('statStreak').textContent = `${summary.simpleStreak ?? 0} days`;
+      el('statSessions').textContent = `${summary.totalSessions ?? 0}`;
+    }
+
+    function updateAuthUI() {
+      const signedIn = Boolean(token);
+      el('signedInBox').classList.toggle('hidden', !signedIn);
+      el('authFormsWrap').classList.toggle('hidden', signedIn);
+      el('clearHistoryBtn').disabled = !signedIn;
+
+      const badge = el('authBadge');
+      const persist = el('persistenceBadge');
+      if (!signedIn) {
+        badge.textContent = 'Guest Mode';
+        badge.className = 'badge';
+        persist.textContent = 'Not Saved (Guest)';
+        persist.className = 'badge';
+        applyContextSummary(null);
+        return;
+      }
+
+      const displayRole = currentUser?.role === 'customer' ? 'user' : (currentUser?.role || 'user');
+      badge.textContent = displayRole.toUpperCase();
+      badge.className = 'badge badge-ok';
+      persist.textContent = 'History Saved';
+      persist.className = 'badge badge-ok';
+      el('signedInBanner').textContent = currentUser
+        ? `Signed in as ${currentUser.name || 'User'} <${currentUser.email || ''}>`
+        : 'Signed-in session active.';
+    }
+
+    async function callApi(method, path, body) {
+      const headers = {};
+      if (body !== undefined) headers['Content-Type'] = 'application/json';
+      if (token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(apiUrl(path), {
+        method,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined
+      });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = text; }
+      return { res, data };
+    }
+
+    async function checkHealth() {
+      const pill = el('healthStatus');
+      pill.className = 'pill';
+      pill.innerHTML = '<span class="dot"></span>Checking…';
+      try {
+        const { res } = await callApi('GET', '/health');
+        if (res.ok) {
+          pill.className = 'pill ok';
+          pill.innerHTML = '<span class="dot"></span>API Online';
+        } else {
+          pill.className = 'pill err';
+          pill.innerHTML = `<span class="dot"></span>HTTP ${res.status}`;
+        }
+      } catch {
+        pill.className = 'pill err';
+        pill.innerHTML = '<span class="dot"></span>Offline';
+      }
+    }
+
+    async function loadStarterAndHistory() {
+      el('messagesList').innerHTML = '';
+      try {
+        const starter = await callApi('GET', '/chatbot/starter');
+        if (starter.res.status === 401 && token) {
+          token = '';
+          currentUser = null;
+          localStorage.removeItem('kinetiq_tester_token');
+          localStorage.removeItem('kinetiq_tester_user');
+          updateAuthUI();
+          return loadStarterAndHistory();
+        }
+        if (starter.res.ok) {
+          el('aiModePill').textContent = starter.data.aiEnabled ? 'Gemini AI + Guide' : 'Built-in Guide';
+          applyContextSummary(starter.data.contextSummary);
+          renderSuggestions(starter.data.suggestions);
+          if (!token) {
+            addMessageBubble({ role: 'assistant', message: starter.data.welcome, source: 'guide' });
+            return;
+          }
+        }
+
+        if (token) {
+          const hist = await callApi('GET', '/chatbot/history?limit=50');
+          if (hist.res.ok && Array.isArray(hist.data.messages) && hist.data.messages.length > 0) {
+            for (const msg of hist.data.messages) {
+              addMessageBubble(msg);
+            }
+            const lastAssistant = [...hist.data.messages].reverse().find(m => m.role === 'assistant');
+            if (lastAssistant?.suggestions?.length) renderSuggestions(lastAssistant.suggestions);
+          } else if (starter.res.ok) {
+            addMessageBubble({ role: 'assistant', message: starter.data.welcome, source: 'guide' });
+          }
+        }
+      } catch {
+        addMessageBubble({
+          role: 'assistant',
+          message: 'Could not connect to the backend API at ' + apiUrl('') + '. Start the backend server (`npm start` in `Mini-Project-backend-main`) and click Check API.',
+          source: 'guide'
+        });
+      }
+    }
+
+    async function sendMessage(rawText) {
+      const text = String(rawText || '').trim();
+      if (!text || sending) return;
+
+      sending = true;
+      el('sendBtn').disabled = true;
+      el('chatInput').value = '';
+      addMessageBubble({ role: 'user', message: text, createdAt: new Date().toISOString() });
+
+      try {
+        const { res, data } = await callApi('POST', '/chatbot/message', { message: text });
+        if (res.ok) {
+          addMessageBubble({
+            role: 'assistant',
+            message: data.reply,
+            source: data.source,
+            createdAt: data.assistantMessage?.createdAt
+          });
+          renderSuggestions(data.suggestions);
+          if (data.contextSummary) applyContextSummary(data.contextSummary);
+        } else {
+          addMessageBubble({
+            role: 'assistant',
+            message: data.error || `Request failed with HTTP ${res.status}.`,
+            source: 'guide'
+          });
+        }
+      } catch (err) {
+        addMessageBubble({
+          role: 'assistant',
+          message: `Network error: ${err.message}. Check that the backend server is running on port 5000.`,
+          source: 'guide'
+        });
+      } finally {
+        sending = false;
+        el('sendBtn').disabled = false;
+        el('chatInput').focus();
+      }
+    }
+
+    el('tabSignIn').addEventListener('click', () => setAuthMode('login'));
+    el('tabRegister').addEventListener('click', () => setAuthMode('register'));
+    el('checkHealthBtn').addEventListener('click', checkHealth);
+    el('refreshStarterBtn').addEventListener('click', loadStarterAndHistory);
+
+    el('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      showAuthBanner('', '');
+      const email = el('authEmail').value.trim();
+      const password = el('authPassword').value;
+      const btn = el('authSubmit');
+      btn.disabled = true;
+      try {
+        if (authMode === 'register') {
+          const name = el('authName').value.trim();
+          const reg = await callApi('POST', '/auth/register', { name, email, password });
+          if (!reg.res.ok) {
+            showAuthBanner('err', reg.data.error || 'Registration failed.');
+            return;
+          }
+        }
+        const login = await callApi('POST', '/auth/login', { email, password });
+        if (!login.res.ok || !login.data.token) {
+          showAuthBanner('err', login.data.error || 'Sign in failed.');
+          return;
+        }
+        token = login.data.token;
+        currentUser = login.data.user || null;
+        localStorage.setItem('kinetiq_tester_token', token);
+        localStorage.setItem('kinetiq_tester_user', JSON.stringify(currentUser));
+        updateAuthUI();
+        await loadStarterAndHistory();
+      } catch (err) {
+        showAuthBanner('err', `Could not reach backend: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    el('signOutBtn').addEventListener('click', async () => {
+      try { await callApi('POST', '/auth/logout'); } catch {}
+      token = '';
+      currentUser = null;
+      localStorage.removeItem('kinetiq_tester_token');
+      localStorage.removeItem('kinetiq_tester_user');
+      updateAuthUI();
+      await loadStarterAndHistory();
+    });
+
+    el('clearHistoryBtn').addEventListener('click', async () => {
+      if (!token) return;
+      try {
+        const { res } = await callApi('DELETE', '/chatbot/history');
+        if (res.ok) await loadStarterAndHistory();
+      } catch {}
+    });
+
+    el('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendMessage(el('chatInput').value);
+    });
+
+    el('chatInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage(el('chatInput').value);
+      }
+    });
+
+    setAuthMode('login');
+    updateAuthUI();
+    checkHealth();
+    loadStarterAndHistory();
+  </script>
+</body>
+</html>

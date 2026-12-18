@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KINETIQ Admin Auth Tester</title>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --panel: #121620;
+      --panel-2: #0d1119;
+      --border: #2a3248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --indigo: #6366f1;
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 15% 10%, rgba(99, 102, 241, 0.14), transparent 40%),
+        radial-gradient(ellipse at 85% 90%, rgba(16, 185, 129, 0.1), transparent 38%),
+        var(--bg);
+      padding: 28px 18px 48px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { margin: 0; font-size: 22px; letter-spacing: -0.02em; }
+    .sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .api-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .api-bar input {
+      width: 240px;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+    }
+    .status-pill.ok { border-color: rgba(16, 185, 129, 0.45); background: var(--green-soft); color: #6ee7b7; }
+    .status-pill.err { border-color: rgba(248, 113, 113, 0.45); background: var(--red-soft); color: #fecaca; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card h2 { margin: 0; font-size: 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge-admin { border-color: rgba(245, 158, 11, 0.45); background: var(--amber-soft); color: #fcd34d; }
+    .badge-user { border-color: rgba(99, 102, 241, 0.45); background: var(--indigo-soft); color: #a5b4fc; }
+    .field { display: grid; gap: 6px; }
+    label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16); }
+    .secret-wrap {
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.05);
+      display: grid;
+      gap: 6px;
+    }
+    .secret-wrap label { color: #fde68a; }
+    .hint { font-size: 11px; color: var(--muted); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1e2536;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: filter 140ms ease, transform 120ms ease;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.12); transform: translateY(-1px); }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    .btn-primary { background: linear-gradient(135deg, #4f46e5, #6366f1); border-color: #818cf8; flex: 1; }
+    .btn-admin { background: linear-gradient(135deg, #b45309, #d97706); border-color: #f59e0b; color: #0b0e14; flex: 1; }
+    .btn-danger { background: rgba(127, 29, 29, 0.35); border-color: rgba(248, 113, 113, 0.45); color: #fecaca; }
+    .session-card { margin-top: 18px; }
+    .session-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .output {
+      margin-top: 18px;
+      background: #07090e;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .output-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .http-tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .http-ok { background: var(--green-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .http-err { background: var(--red-soft); color: #fecaca; border: 1px solid rgba(248, 113, 113, 0.4); }
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      max-height: 280px;
+      overflow: auto;
+    }
+    .hidden { display: none !important; }
+    .toggle-pw {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-pw input { width: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>KINETIQ Backend Auth Tester</h1>
+        <p class="sub">Test admin registration (secret password), normal signup, login mode checks, profile role, and logout.</p>
+        <div style="margin-top:8px;display:flex;gap:14px;flex-wrap:wrap;"><a href="/user-details.html" style="color:#a5b4fc;text-decoration:none;font-size:12px;font-weight:600;">Open User Body Details Form →</a><a href="/chatbot.html" style="color:#a5b4fc;text-decoration:none;font-size:12px;font-weight:600;">Open User Guide Chatbot →</a></div>
+      </div>
+      <div class="api-bar">
+        <input id="apiBase" type="url" value="http://localhost:5000/api" aria-label="Backend API base URL" />
+        <button type="button" id="checkHealthBtn">Check API</button>
+        <span id="healthStatus" class="status-pill"><span class="dot"></span>Checking…</span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- REGISTER -->
+      <section class="card">
+        <h2>
+          <span>1. Register Account</span>
+          <span id="regBadge" class="badge badge-user">User</span>
+        </h2>
+        <form id="registerForm">
+          <div style="display:grid;gap:12px;">
+            <div class="field">
+              <label for="regRole">Account role</label>
+              <select id="regRole">
+                <option value="customer">User (regular account)</option>
+                <option value="admin" selected>Admin (requires pre-set secret)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="regName">Full name</label>
+              <input id="regName" type="text" required minlength="2" maxlength="60" placeholder="e.g. Admin User" />
+            </div>
+            <div class="field">
+              <label for="regEmail">Email</label>
+              <input id="regEmail" type="email" required placeholder="e.g. myadmin@example.com" />
+            </div>
+            <div class="field">
+              <label for="regPassword">Account password (8–128 chars)</label>
+              <input id="regPassword" type="password" required minlength="8" maxlength="128" placeholder="Create password for this account" />
+            </div>
+            <div id="adminSecretWrap" class="secret-wrap">
+              <label for="regAdminSecret">Admin registration secret (from backend .env)</label>
+              <input id="regAdminSecret" type="password" placeholder="Enter your pre-set admin secret" />
+              <label class="toggle-pw"><input type="checkbox" id="showSecret" /> Show secret</label>
+              <span class="hint">Try a wrong secret first to confirm HTTP 401, then enter the real secret for HTTP 201.</span>
+            </div>
+            <div class="row">
+              <button type="submit" id="regSubmit" class="btn-admin">Register as Admin</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- LOGIN -->
+      <section class="card">
+        <h2>
+          <span>2. Sign In</span>
+          <span id="loginBadge" class="badge badge-admin">Admin Mode</span>
+        </h2>
+        <form id="loginForm">
+          <div style="display:grid;gap:12px;">
+            <div class="field">
+              <label for="loginAs">Login mode (<code>loginAs</code>)</label>
+              <select id="loginAs">
+                <option value="admin" selected>Administrator (blocks regular users with 403)</option>
+                <option value="user">User / Athlete</option>
+                <option value="">Omit loginAs (legacy mode)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="loginEmail">Email</label>
+              <input id="loginEmail" type="email" required placeholder="Enter registered email" />
+            </div>
+            <div class="field">
+              <label for="loginPassword">Account password</label>
+              <input id="loginPassword" type="password" required minlength="8" maxlength="128" placeholder="Enter account password" />
+            </div>
+            <div class="row">
+              <button type="submit" id="loginSubmit" class="btn-admin">Sign In</button>
+            </div>
+            <span class="hint">Logging in saves the session token below so you can test <code>/auth/me</code>, <code>/profile</code>, and <code>/auth/logout</code>.</span>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <!-- ACTIVE SESSION -->
+    <section class="card session-card">
+      <h2>
+        <span>3. Active Session</span>
+        <span id="sessionRoleBadge" class="badge">Signed Out</span>
+      </h2>
+      <div id="sessionMeta" class="session-meta">No active login token yet. Sign in above to inspect the authenticated user.</div>
+      <div class="row">
+        <button type="button" id="meBtn" disabled>GET /auth/me</button>
+        <button type="button" id="profileBtn" disabled>GET /profile</button>
+        <button type="button" id="logoutBtn" class="btn-danger" disabled>POST /auth/logout</button>
+      </div>
+    </section>
+
+    <!-- RESPONSE VIEWER -->
+    <section class="output" aria-live="polite">
+      <div class="output-head">
+        <span id="outputLabel">Latest API Response</span>
+        <span id="outputStatus" class="http-tag hidden"></span>
+      </div>
+      <pre id="outputBody">Ready. Start with "Check API" or submit one of the forms above.</pre>
+    </section>
+  </div>
+
+  <script>
+    const el = (id) => document.getElementById(id);
+    let token = localStorage.getItem('kinetiq_tester_token') || '';
+    let currentUser = null;
+    try { currentUser = JSON.parse(localStorage.getItem('kinetiq_tester_user') || 'null'); } catch {}
+
+    function apiUrl(path) {
+      return el('apiBase').value.trim().replace(/\/+$/, '') + path;
+    }
+
+    function showOutput(label, status, data, ok) {
+      el('outputLabel').textContent = label;
+      const tag = el('outputStatus');
+      tag.classList.remove('hidden', 'http-ok', 'http-err');
+      tag.classList.add(ok ? 'http-ok' : 'http-err');
+      tag.textContent = status ? `HTTP ${status}` : 'NETWORK ERROR';
+      el('outputBody').textContent = typeof data === 'string' ? data : JSON.stringify(data, null, 2);
+    }
+
+    function updateRoleUI() {
+      const regAdmin = el('regRole').value === 'admin';
+      el('adminSecretWrap').classList.toggle('hidden', !regAdmin);
+      el('regBadge').textContent = regAdmin ? 'Admin' : 'User';
+      el('regBadge').className = 'badge ' + (regAdmin ? 'badge-admin' : 'badge-user');
+      el('regSubmit').textContent = regAdmin ? 'Register as Admin' : 'Register as User';
+      el('regSubmit').className = regAdmin ? 'btn-admin' : 'btn-primary';
+
+      const loginMode = el('loginAs').value;
+      const loginAdmin = loginMode === 'admin';
+      el('loginBadge').textContent = loginAdmin ? 'Admin Mode' : (loginMode === 'user' ? 'User Mode' : 'No Mode');
+      el('loginBadge').className = 'badge ' + (loginAdmin ? 'badge-admin' : 'badge-user');
+      el('loginSubmit').className = loginAdmin ? 'btn-admin' : 'btn-primary';
+    }
+
+    function updateSessionUI() {
+      const hasToken = Boolean(token);
+      el('meBtn').disabled = !hasToken;
+      el('profileBtn').disabled = !hasToken;
+      el('logoutBtn').disabled = !hasToken;
+
+      const badge = el('sessionRoleBadge');
+      if (!hasToken) {
+        badge.textContent = 'Signed Out';
+        badge.className = 'badge';
+        el('sessionMeta').textContent = 'No active login token yet. Sign in above to inspect the authenticated user.';
+        return;
+      }
+
+      const role = currentUser?.role || 'unknown';
+      badge.textContent = role.toUpperCase();
+      badge.className = 'badge ' + (role === 'admin' ? 'badge-admin' : 'badge-user');
+      el('sessionMeta').textContent = currentUser
+        ? `Signed in as ${currentUser.name || '(no name)'} <${currentUser.email || ''}> · role: ${role} · isOnboarded: ${String(currentUser.isOnboarded)}`
+        : 'Token stored. Click GET /auth/me or GET /profile to load user details.';
+    }
+
+    async function callApi(method, path, body, auth = false) {
+      const headers = {};
+      if (body !== undefined) headers['Content-Type'] = 'application/json';
+      if (auth && token) headers['Authorization'] = `Bearer ${token}`;
+      const res = await fetch(apiUrl(path), {
+        method,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined
+      });
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch { data = text; }
+      return { res, data };
+    }
+
+    async function checkHealth() {
+      const pill = el('healthStatus');
+      pill.className = 'status-pill';
+      pill.innerHTML = '<span class="dot"></span>Checking…';
+      try {
+        const { res, data } = await callApi('GET', '/health');
+        if (res.ok) {
+          pill.className = 'status-pill ok';
+          pill.innerHTML = '<span class="dot"></span>API Online';
+          showOutput('GET /health', res.status, data, true);
+        } else {
+          pill.className = 'status-pill err';
+          pill.innerHTML = `<span class="dot"></span>HTTP ${res.status}`;
+          showOutput('GET /health', res.status, data, false);
+        }
+      } catch (err) {
+        pill.className = 'status-pill err';
+        pill.innerHTML = '<span class="dot"></span>Offline';
+        showOutput('GET /health', 0, `Could not reach backend: ${err.message}. Make sure "npm start" is running in Mini-Project-backend-main.`, false);
+      }
+    }
+
+    el('regRole').addEventListener('change', updateRoleUI);
+    el('loginAs').addEventListener('change', updateRoleUI);
+    el('showSecret').addEventListener('change', (e) => {
+      el('regAdminSecret').type = e.target.checked ? 'text' : 'password';
+    });
+    el('checkHealthBtn').addEventListener('click', checkHealth);
+
+    el('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const role = el('regRole').value;
+      const payload = {
+        name: el('regName').value.trim(),
+        email: el('regEmail').value.trim(),
+        password: el('regPassword').value,
+        role
+      };
+      if (role === 'admin') payload.adminSecret = el('regAdminSecret').value;
+      const btn = el('regSubmit');
+      btn.disabled = true;
+      try {
+        const { res, data } = await callApi('POST', '/auth/register', payload);
+        showOutput(`POST /auth/register (${role})`, res.status, data, res.ok);
+        if (res.ok) {
+          el('loginEmail').value = payload.email;
+          el('loginPassword').value = payload.password;
+          el('loginAs').value = role === 'admin' ? 'admin' : 'user';
+          updateRoleUI();
+        }
+      } catch (err) {
+        showOutput('POST /auth/register', 0, err.message, false);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    el('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        email: el('loginEmail').value.trim(),
+        password: el('loginPassword').value
+      };
+      const loginAs = el('loginAs').value;
+      if (loginAs) payload.loginAs = loginAs;
+      const btn = el('loginSubmit');
+      btn.disabled = true;
+      try {
+        const { res, data } = await callApi('POST', '/auth/login', payload);
+        showOutput(`POST /auth/login (${loginAs || 'no loginAs'})`, res.status, data, res.ok);
+        if (res.ok && data.token) {
+          token = data.token;
+          currentUser = data.user || null;
+          localStorage.setItem('kinetiq_tester_token', token);
+          localStorage.setItem('kinetiq_tester_user', JSON.stringify(currentUser));
+          updateSessionUI();
+        }
+      } catch (err) {
+        showOutput('POST /auth/login', 0, err.message, false);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    el('meBtn').addEventListener('click', async () => {
+      try {
+        const { res, data } = await callApi('GET', '/auth/me', undefined, true);
+        showOutput('GET /auth/me', res.status, data, res.ok);
+        if (res.ok && data.user) {
+          currentUser = data.user;
+          localStorage.setItem('kinetiq_tester_user', JSON.stringify(currentUser));
+          updateSessionUI();
+        } else if (res.status === 401) {
+          token = '';
+          currentUser = null;
+          localStorage.removeItem('kinetiq_tester_token');
+          localStorage.removeItem('kinetiq_tester_user');
+          updateSessionUI();
+        }
+      } catch (err) {
+        showOutput('GET /auth/me', 0, err.message, false);
+      }
+    });
+
+    el('profileBtn').addEventListener('click', async () => {
+      try {
+        const { res, data } = await callApi('GET', '/profile', undefined, true);
+        showOutput('GET /profile', res.status, data, res.ok);
+        if (res.ok && data.user) {
+          currentUser = data.user;
+          localStorage.setItem('kinetiq_tester_user', JSON.stringify(currentUser));
+          updateSessionUI();
+        }
+      } catch (err) {
+        showOutput('GET /profile', 0, err.message, false);
+      }
+    });
+
+    el('logoutBtn').addEventListener('click', async () => {
+      try {
+        const { res, data } = await callApi('POST', '/auth/logout', undefined, true);
+        showOutput('POST /auth/logout', res.status, data, res.ok);
+      } catch (err) {
+        showOutput('POST /auth/logout', 0, err.message, false);
+      } finally {
+        token = '';
+        currentUser = null;
+        localStorage.removeItem('kinetiq_tester_token');
+        localStorage.removeItem('kinetiq_tester_user');
+        updateSessionUI();
+      }
+    });
+
+    updateRoleUI();
+    updateSessionUI();
+    checkHealth();
+  </script>
+</body>
+</html>
