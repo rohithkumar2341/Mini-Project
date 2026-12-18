@@ -8,6 +8,9 @@ on:
       - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -40,10 +43,23 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk KINETIQ.apk
 
-      - name: Upload KINETIQ APK
+      - name: Upload KINETIQ APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: KINETIQ-android-debug-apk
-          path: Mini-Project-frontend-test/android/app/build/outputs/apk/debug/app-debug.apk
+          path: Mini-Project-frontend-test/android/KINETIQ.apk
           retention-days: 30
+
+      - name: Publish Direct Mobile APK Download (GitHub Release)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.0-apk >/dev/null 2>&1; then
+            gh release upload v1.0-apk Mini-Project-frontend-test/android/KINETIQ.apk --clobber
+          else
+            gh release create v1.0-apk Mini-Project-frontend-test/android/KINETIQ.apk \
+              --title "KINETIQ Android App (Demo APK)" \
+              --notes "Direct Android APK download for KINETIQ connected to https://mini-project-cyg7.onrender.com/api"
+          fi
