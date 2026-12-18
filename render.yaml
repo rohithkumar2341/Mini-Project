@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: kinetiq-backend
+    runtime: node
+    rootDir: Mini-Project-backend-test
+    plan: free
+    buildCommand: npm install --build-from-source=sqlite3
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_REGISTRATION_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false

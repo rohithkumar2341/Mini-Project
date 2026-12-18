@@ -1,8 +1,16 @@
 
+const fs = require('fs');
+const path = require('path');
 const crypto = require('crypto');
 const sqlite3 = require('sqlite3').verbose();
 
-const db = new sqlite3.Database('./kinetiq.db', (err) => {
+const dbFilePath = process.env.DB_PATH
+    ? path.resolve(process.env.DB_PATH)
+    : path.join(__dirname, 'kinetiq.db');
+
+fs.mkdirSync(path.dirname(dbFilePath), { recursive: true });
+
+const db = new sqlite3.Database(dbFilePath, (err) => {
     if (err) {
         console.error('Database connection error:', err.message);
     } else {
